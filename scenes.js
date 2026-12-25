@@ -74,6 +74,78 @@ const UU = (() => {
   const steps = (x, y, list, cur, dy = 46) => list.map((t, i) => { const on = i === cur, done = i < cur;
     return O(x + 9, y + i * dy - 6, on ? 8 : 6, on ? C.blue : done ? C.steel : C.card, `stroke="${on ? C.blue : C.steel}" stroke-width="2"`) + T(x + 28, y + i * dy, t, { size: 17, w: on ? 700 : 400, c: on ? C.blue : done ? C.ink : C.mut }); }).join('');
 
+  // ---------- the instructor: an original cartoon character, drawn in units with the shoulders at (0,0) ----------
+  const H = { skin:'#ecbd98', skinD:'#d19c77', lip:'#c67868', hair:'#1b1a20', hairL:'#3d3b47', hairE:'#5b5a68', coat:'#ffffff', coatD:'#dfe7ee', edge:'#93a3b3', shirt:'#bcd6f2', shirtD:'#8fb4da', pants:'#34455a', shoe:'#1f2a36', frame:'#22242c' };
+  const CURLS = [[-42, -92, 12], [-45, -108, 13], [-39, -124, 14], [-28, -137, 14], [-13, -145, 15], [4, -147, 15], [20, -142, 15], [33, -131, 14], [42, -116, 13], [45, -99, 12], [-30, -120, 13], [-14, -127, 14], [3, -129, 14], [19, -125, 14], [32, -114, 12]].map(([a, b, r]) => [a * .95, b, r * .94]);
+  const FRINGE = [[-30, -113, 8.5], [-19, -117, 9.5], [-6, -115, 9.5], [8, -118, 9.5], [20, -114, 8.5], [30, -110, 7.5]];
+  // the face: long oval, soft stubble, thin moustache drawn hair by hair
+  function head(look, talk, blink, nod) {
+    const E = (cx, cy, rx, ry, f, q = '') => `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry)}" fill="${f}" ${q}/>`, RJ = 'stroke-linecap="round" stroke-linejoin="round"';
+    const tx = look[0] * 2.4, ty = look[1] * 1.5 + nod, both = s => s + `<g transform="scale(-1 1)">${s}</g>`;
+    const faceD = 'M-34 -106Q-37 -80 -33 -58Q-29 -40 -15 -28Q-7 -22 0 -22Q7 -22 15 -28Q29 -40 33 -58Q37 -80 34 -106Q24 -122 0 -122Q-24 -122 -34 -106Z';
+    const big = CURLS.map(([a, b, r]) => [a * .95, b, r]);
+    let h = big.map(([a, b, r]) => O(a, b, r + 1.7, H.hairE)).join('') + big.map(([a, b, r]) => O(a, b, r, H.hair)).join('') + P('M-37 -122Q0 -152 37 -122L38 -86H-38Z', H.hair);
+    h += both(E(36.5, -76, 6, 11.5, H.skin, `stroke="${H.skinD}" stroke-width="1.4"`) + P('M37 -82Q41 -76 37 -70', 'none', H.skinD, 1.4, RJ));
+    h += P(faceD, H.skin);
+    // soft stubble: nested transparent layers instead of one hard shape
+    [[1, .05], [.93, .055], [.86, .055]].forEach(([k, op], i) => { const u = i * 2.4; h += P(`M-34 ${-74 + u * 1.5}Q-32.5 -52 -29 ${-46}Q-23 -34 -15 -28Q-7 -22 0 -22Q7 -22 15 -28Q23 -34 29 -46Q32.5 -52 34 ${-74 + u * 1.5}Q${30 - u} ${-58 + u} ${20 - u * .6} ${-52 + u * .8}Q14 ${-60 + u} 0 ${-59.5 + u * .7}Q-14 ${-60 + u} ${-20 + u * .6} ${-52 + u * .8}Q${-30 + u} ${-58 + u} -34 ${-74 + u * 1.5}Z`, H.hair, 'none', 0, `opacity="${n(op * .62)}"`); });
+    let f = '';
+    f += both(E(20, -66, 7, 4, '#e59a82', 'opacity=".22"'));
+    const ey = -83;
+    for (const q of [-1, 1]) {
+      const c = q * 15.5, px = clamp(look[0], -1, 1) * 2.8, py = clamp(look[1], -1, 1) * 1.8;
+      f += P(`M${q * 6.5} ${ey - 11}Q${q * 15} ${ey - 16.5} ${q * 27.5} ${ey - 10.5}Q${q * 16} ${ey - 12.6} ${q * 7} ${ey - 7.8}Z`, H.hair, H.hair, 1.2, RJ);
+      f += blink ? P(`M${c - 6} ${ey}Q${c} ${ey + 3} ${c + 6} ${ey}`, 'none', H.hair, 1.8, RJ) : P(`M${c - 7} ${ey + .6}Q${c} ${ey - 7.4} ${c + 7} ${ey + .4}Q${c} ${ey + 5.6} ${c - 7} ${ey + .6}Z`, '#fff') + O(c + px, ey - .4 + py, 3.7, '#33201a') + O(c + px + 1.2, ey - 1.8 + py, 1.1, '#fff') + P(`M${c - 7.4} ${ey + .4}Q${c} ${ey - 8} ${c + 7.4} ${ey + .2}`, 'none', H.hair, 1.9, RJ);
+      f += `<rect x="${n(c - 12.5)}" y="${ey - 9.5}" width="25" height="20" rx="7" fill="#cfe5f5" fill-opacity=".16" stroke="${H.frame}" stroke-width="2.1"/>`;
+    }
+    f += P(`M-3.2 ${ey - 1}Q0 ${ey - 3.4} 3.2 ${ey - 1}M-28 ${ey - 2}L-35 ${ey}M28 ${ey - 2}L35 ${ey}`, 'none', H.frame, 2.1, RJ);
+    f += P('M-1 -78Q-2 -70 -5.5 -64.5Q-5 -61 0 -61Q5 -61 5.5 -64.5', 'none', H.skinD, 1.9, RJ);
+    f += talk > .08 ? P(`M-9 -47.5Q0 ${n(-46.5 + talk)} 9 -47.5Q7 ${n(-46 + talk * 10)} 0 ${n(-45 + talk * 10)}Q-7 ${n(-46 + talk * 10)} -9 -47.5Z`, '#7c2f2c', '#c8796a', 1.8) : P('M-10 -47.5Q-5 -49.4 0 -48.2Q5 -49.4 10 -47.5Q0 -40.5 -10 -47.5Z', '#cf8272') + P('M-12 -48.6Q0 -42.8 12 -48.6', 'none', '#a85f52', 1.3, RJ);
+    { let m = ''; for (let i = 0; i < 15; i++) { const u = i / 14, x0 = 1.7 + u * 11.2, y0 = -55.8 + u * u * 3.6 + Math.max(0, .22 - u) * 5, L0 = (2.6 + 2.2 * Math.sin(Math.PI * Math.min(1, u + .2))); m += P(`M${n(x0)} ${n(y0)}Q${n(x0 + 1 + u * 1.4)} ${n(y0 + L0 * .5)} ${n(x0 + 1.2 + u * 2.6)} ${n(y0 + L0)}`, 'none', H.hair, 1.15, RJ); } f += G(.68, both(m)); }
+    h += M(tx, ty * .6, f);
+    h += FRINGE.map(([a, b, r]) => O(a, b, r, H.hair)).join('');
+    h += [...big, ...FRINGE].map(([a, b, r]) => P(`M${n(a - r * .55)} ${n(b + r * .1)}A${n(r * .55)} ${n(r * .55)} 0 1 1 ${n(a + r * .35)} ${n(b + r * .42)}`, 'none', H.hairL, 1.5, RJ)).join('');
+    return M(tx * .5, ty, h);
+  }
+  function instructor(o) {
+
+    const { x, y, k = 1, flip = 1, look = [0, 0], talk = 0, blink = 0, legs = 0, walk = 0, hand, grip = 'fist', part = 'all', nod = 0 } = o;
+    const loc = p => [(p[0] - x) / (k * flip), (p[1] - y) / k], wrap = s => `<g transform="translate(${n(x)} ${n(y)}) scale(${n(k * flip * 1000) / 1000} ${n(k * 1000) / 1000})">${s}</g>`;
+    const E = (cx, cy, rx, ry, f, q = '') => `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry)}" fill="${f}" ${q}/>`;
+    const RJ = 'stroke-linecap="round" stroke-linejoin="round"';
+    function arm(sx, sy, T, g) {                       // two-bone arm; the elbow stays below the arm
+      const a = 90, b = 84; let dx = T[0] - sx, dy = T[1] - sy, d = Math.hypot(dx, dy) || 1; const c = clamp(d, 34, a + b - 3); dx *= c / d; dy *= c / d; d = c;
+      const m = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - m * m)), ux = dx / d, uy = dy / d;
+      const e = [sx + ux * m - uy * h, sy + uy * m + ux * h], w = [sx + dx, sy + dy];
+      const fl = Math.hypot(w[0] - e[0], w[1] - e[1]) || 1, fx = (w[0] - e[0]) / fl, fy = (w[1] - e[1]) / fl, cu = [w[0] - fx * 15, w[1] - fy * 15], ang = Math.atan2(fy, fx) * 180 / Math.PI;
+      const path = `M${n(sx)} ${n(sy)}L${n(e[0])} ${n(e[1])}L${n(cu[0])} ${n(cu[1])}`;
+      const hnd = `<g transform="translate(${n(cu[0])} ${n(cu[1])}) rotate(${n(ang)}) scale(1.12)">` + P('M-3 -8H8V8H-3Z', H.skin) + E(15, 0, 11.5, 10.5, H.skin, `stroke="${H.skinD}" stroke-width="1.5"`) +
+        (g === 'open' ? [-13, -4, 5, 14].map(q => P(`M18 ${n(q * .45)}L${n(35 - Math.abs(q) * .25)} ${n(q * .8)}`, 'none', H.skinD, 8.5, RJ) + P(`M18 ${n(q * .45)}L${n(35 - Math.abs(q) * .25)} ${n(q * .8)}`, 'none', H.skin, 6.5, RJ)).join('') : P('M17 -7Q26 -6 25 -1M17 0Q26 1 24 5', 'none', H.skinD, 1.6, RJ)) +
+        P('M9 -7Q15 -15 21 -11', 'none', H.skinD, 8, RJ) + P('M9 -7Q15 -15 21 -11', 'none', H.skin, 6, RJ) + '</g>';
+      return hnd + P(path, 'none', H.edge, 31.5, RJ) + P(path, 'none', H.coat, 28.5, RJ) + P(`M${n(sx - 2)} ${n(sy + 9)}L${n(e[0] - 1)} ${n(e[1] + 8)}`, 'none', H.coatD, 7, RJ) +
+        P(`M${n(cu[0] - fy * 14)} ${n(cu[1] + fx * 14)}L${n(cu[0] + fy * 14)} ${n(cu[1] - fx * 14)}`, 'none', H.edge, 2.5, RJ);
+    }
+    let s = '';
+    if (part !== 'arm') {
+      if (legs) { const w = walk * 20; for (const [q, v] of [[-19, w], [19, -w]]) s += P(`M${q} 168L${n(q + v * .5)} 238L${n(q + v)} 306`, 'none', H.pants, 33, 'stroke-linejoin="round"') + P(`M${n(q + v - 17)} 318Q${n(q + v - 17)} 300 ${n(q + v)} 302Q${n(q + v + 14)} 303 ${n(q + v + 25)} 312Q${n(q + v + 28)} 318 ${n(q + v + 24)} 318Z`, H.shoe); }
+      s += M(0, 0, `<g transform="scale(-1 1)">${arm(52, 14, [66, 176], 'fist')}</g>`);                                               // resting arm
+      const hem = legs ? 206 : 300;                                                        // coat
+      s += P(`M-24 -14Q-58 -8 -66 18Q-60 90 -62 ${hem}Q0 ${hem + 8} 62 ${hem}Q60 90 66 18Q58 -8 24 -14Z`, H.coat, H.edge, 2.5, 'stroke-linejoin="round"');
+      s += P(`M40 40Q46 120 44 ${hem + 1}L62 ${hem - 1}Q60 90 64 30Z`, H.coatD);
+      s += P('M-21 -18L0 92L21 -18Q0 -2 -21 -18Z', H.shirt) + P('M0 6V90', 'none', H.shirtD, 1.6) + O(0, 30, 2, '#fff') + O(0, 56, 2, '#fff');
+      s += P('M-15 -40V-14Q0 4 15 -14V-40Z', H.skin) + P('M-15 -32Q0 -14 15 -32V-24Q0 -8 -15 -24Z', H.skinD, 'none', 0, 'opacity=".75"');  // neck
+      s += P('M-17 -22L-25 -8L-9 12L0 -3Z', H.shirt, H.shirtD, 1.6, 'stroke-linejoin="round"') + P('M17 -22L25 -8L9 12L0 -3Z', H.shirt, H.shirtD, 1.6, 'stroke-linejoin="round"');
+      s += P('M-24 -15L-40 16L-27 24L-32 34L0 96', H.coat, H.edge, 2.2, 'stroke-linejoin="round"') + P('M24 -15L40 16L27 24L32 34L0 96', H.coat, H.edge, 2.2, 'stroke-linejoin="round"') + P(`M0 96V${hem + 4}`, 'none', H.edge, 2.2);
+      s += O(-7, 116, 2.8, H.edge) + O(-7, 146, 2.8, H.edge) + (hem > 250 ? O(-7, 176, 2.8, H.edge) : '') + P('M22 62H46V88Q34 94 22 88Z', H.coat, H.edge, 2) + R(29, 50, 4, 17, '#1f68a8', 'rx="1.5"') + R(36, 53, 4, 14, '#c0392f', 'rx="1.5"');
+      // head
+      s += head(look, talk, blink, nod);
+    }
+    if (part !== 'body' && hand) s += arm(52, 14, loc(hand), grip);
+    return wrap(s);
+  }
+  const chat = (s, end) => s >= end ? 0 : Math.max(0, Math.sin(s * 11) * .55 + Math.sin(s * 6.3) * .45) * (Math.sin(s * 1.3) > -.75 ? 1 : 0);   // mouth movement
+  const wink = s => (s % 3.7) > 3.56 ? 1 : 0;
+
   // ---------- soil models (illustrative) ----------
   const QF = 120;                                              // kPa, deviator stress at failure
   const peakQ = e => { const x = e / 6; return QF * 2 * x / (1 + x * x); };        // peak at 6 %, then softening
@@ -103,7 +175,7 @@ const UU = (() => {
     capFn(s, p) { const i = +p.part >= 0 ? +p.part : Math.floor((s - .8) / 1.45); return i < 0 ? 'Sixteen parts, from the loading frame down to the motor.' : i >= 16 ? 'Which of these are active in the UU test? Decide that yourself for the schematic in your report.' : PARTS[i][0] + ': ' + PARTS[i][1][0].toLowerCase() + PARTS[i][1].slice(1); },
     take: 'UU is the simplest triaxial test, so many parts of the setup are not used. Your report needs a schematic of the active ones only.', src: 'Lab manual sections 1 to 3; slides 9 to 14; equipment used in the CE363 lab session.',
     draw(s, p) {
-      const cur = +p.part >= 0 ? +p.part : Math.floor((s - .8) / 1.45), on = i => i === cur, h = (i, c) => on(i) ? C.red : c;
+      const DX = -10, fixed = +p.part >= 0, z = (s - .8) / 1.45, cur = fixed ? +p.part : Math.floor(z), on = i => i === cur, h = (i, c) => on(i) ? C.red : c;
       let o = R(232, 24, 8, 430, C.steel) + R(480, 24, 8, 430, C.steel) + R(224, 14, 272, 20, h(0, C.steelD), 'rx="3"');
       o += R(286, 438, 148, 50, h(15, C.steelD), 'rx="4"') + R(330, 420, 60, 20, C.steel);
       o += pring(360, 34, 23, 0, on(1) ? C.red : C.blue) + R(355, 80, 10, 110, h(3, C.steelD));
@@ -115,9 +187,19 @@ const UU = (() => {
       o += clay(360, 212, 122, flat(31), { mem: false, fill: on(9) ? C.red : C.soil }) + stone(360, 334, 64, 12, on(8)) + R(328, 188, 64, 24, h(7, C.steelD), 'rx="2"');
       o += L(326, 192, 326, 370, h(10, C.mem), 4) + L(394, 192, 394, 370, h(10, C.mem), 4);
       for (const y of [195, 204, 356, 365]) o += O(323, y, 4, h(11, C.ring)) + O(397, y, 4, h(11, C.ring));
-      const lab = [[0, 0, 226, 24], [0, 1, 338, 58], [1, 0, 415, 78], [1, 1, 365, 106], [0, 2, 302, 102], [1, 2, 433, 160], [1, 3, 414, 214], [0, 3, 330, 199], [0, 5, 330, 340], [0, 4, 332, 270], [1, 4, 396, 280], [1, 5, 401, 360], [0, 6, 330, 378], [0, 7, 246, 404], [1, 6, 474, 400], [1, 7, 434, 464]];
-      lab.forEach(([side, row, x, y], i) => { const ly = 34 + row * 60, lx = side ? 548 : 172, f = on(i);
-        o += L(lx + (side ? -6 : 6), ly - 6, x, y, f ? C.red : C.line, f ? 2.5 : 1.3) + O(x, y, f ? 4 : 2.5, f ? C.red : C.mut) + T(lx, ly, PARTS[i][0], { size: 18, a: side ? 'start' : 'end', w: f ? 700 : 500, c: f ? C.red : C.ink }); });
+      // numbered markers, with a short tick where the marker sits beside its part
+      const AT = [[262, 24], [324, 57, 338, 57], [428, 82, 416, 82], [360, 162], [284, 101, 300, 101], [429, 172], [409, 232], [360, 200], [311, 340, 329, 340], [360, 272], [311, 246, 325, 246], [412, 361, 401, 361], [360, 380], [290, 404], [430, 400], [360, 463]];
+      AT.forEach(([x, y, tx, ty], i) => { const f = on(i); o += (tx ? L(x, y, tx, ty, f ? C.red : C.mut, 2) : '') + O(x, y, f ? 13 : 10, f ? C.red : C.card, `stroke="${f ? C.card : C.ink}" stroke-width="1.6"`) + T(x, y + (f ? 5.6 : 4.8), i + 1, { size: f ? 16 : 13.5, w: 700, a: 'middle', c: f ? C.card : C.ink }); });
+      o = M(DX, 0, o);
+      PARTS.forEach((q, i) => { const y = 36 + i * 29.6, f = on(i); o += (f ? R(500, y - 21, 218, 29, C.red, 'rx="7"') : '') + T(528, y, i + 1, { size: 15, w: 700, a: 'end', c: f ? C.card : C.mut }) + T(538, y, q[0], { size: 18, w: f ? 700 : 500, c: f ? C.card : C.ink }); });
+      // instructor with a pointer
+      const X = 76, Y = 216, K = .84, sh = [X + 52 * K, Y + 14 * K], tipOf = i => { const [x, y] = AT[i], ax = x + DX, d = Math.hypot(ax - sh[0], y - sh[1]); return [ax - (ax - sh[0]) / d * 16, y - (y - sh[1]) / d * 16]; };
+      const rest = [186, 92], f = clamp(z - cur), idle = !fixed && (cur < 0 || cur > 15);
+      let tip = idle ? rest : tipOf(cur);
+      if (!fixed && cur >= 0 && cur <= 16) { const e = clamp(f / .3), kk = e * e * (3 - 2 * e), a = cur ? tipOf(cur - 1) : rest; tip = [lerp(a[0], tip[0], kk), lerp(a[1], tip[1], kk)]; }
+      const d = Math.hypot(tip[0] - sh[0], tip[1] - sh[1]), hd = clamp(d - 175, 74, 138), hand = [sh[0] + (tip[0] - sh[0]) * hd / d, sh[1] + (tip[1] - sh[1]) * hd / d], back = [hand[0] - (tip[0] - sh[0]) / d * 16, hand[1] - (tip[1] - sh[1]) / d * 16];
+      const pose = { x: X, y: Y, k: K, legs: 1, look: idle && cur > 15 ? [.1, .1] : [1, clamp((tip[1] - 150) / 190, -1, 1)], talk: fixed ? 0 : chat(s, 25.6), blink: fixed ? 0 : wink(s), hand };
+      o += L(6, 484, 196, 484, C.line, 3, 'stroke-linecap="round"') + instructor({ ...pose, part: 'body' }) + L(back[0], back[1], tip[0], tip[1], C.ink, 4.5, 'stroke-linecap="round"') + O(tip[0], tip[1], 4.5, C.red) + instructor({ ...pose, part: 'arm' });
       return o;
     } });
 
@@ -151,26 +233,39 @@ const UU = (() => {
     cap: [[0, 'Place the porous stone on the pedestal.'], [2, 'Measure and weigh the specimen first, then set it on the porous stone.'], [4, 'Set the top cap directly on the specimen.'], [6, 'Suction holds the membrane against the stretcher, so it slides over without touching the clay.'], [8.8, 'Stop the suction and unfold both ends. The membrane grips the cap, specimen and pedestal.'], [11.2, 'Bring the O-rings around the specimen on the O-ring stretcher.'], [13, 'Release two O-rings onto the membrane around the pedestal.'], [15, 'Release two O-rings onto the membrane around the top cap.'], [17.6, 'The specimen is sealed from the cell water. The drainage valves stay closed.']],
     take: 'The membrane and O-rings keep pressurised cell water out of the clay. One leak spoils the test.', src: 'Procedure used in the CE363 lab session; membrane and O-ring handling from lab manual sections 4 and 6. The manual itself lists impermeable end plates in place of the porous stone.',
     draw(s) {
-      const cx = 215, fall = (a, b) => (1 - seg(s, a, b)) * -170, vis = a => seg(s, a, a + .5), cur = s < 2 ? 0 : s < 4 ? 1 : s < 6 ? 2 : s < 8.8 ? 3 : s < 11.2 ? 4 : s < 13 ? 5 : s < 15 ? 6 : s < 17.6 ? 7 : 8;
-      let o = R(80, 456, 270, 30, C.steel, 'rx="3"') + R(cx - 52, 376, 104, 82, C.steelD);
-      o += T(cx, 477, 'Cell base', { size: 16, a: 'middle', c: '#fff', w: 600 }) + T(cx, 450, 'Pedestal', { size: 16, a: 'middle', c: '#fff', w: 600 });
-      o += G(vis(.2), M(0, fall(.2, 1.5), stone(cx, 358, 104, 18)));
-      o += G(vis(2.1), M(0, fall(2.1, 3.5), clay(cx, 158, 200, flat(50), { mem: false })));
-      o += G(vis(4.1), M(0, fall(4.1, 5.4), R(cx - 52, 106, 104, 52, C.steelD, 'rx="3"') + R(cx - 9, 94, 18, 13, C.steelD) + T(cx, 138, 'Top cap', { size: 16, a: 'middle', c: '#fff', w: 600 })));
-      if (s < 2) o += G(vis(.6), T(cx + 66, 373, 'porous stone', { size: 17, w: 600, c: C.mut }));
-      const st = seg(s, 6.1, 7.9), rel = seg(s, 9, 9.8), out = seg(s, 9.9, 11);
+      const cx = 312, cur = s < 2 ? 0 : s < 4 ? 1 : s < 6 ? 2 : s < 8.8 ? 3 : s < 11.2 ? 4 : s < 13 ? 5 : s < 15 ? 6 : s < 17.6 ? 7 : 8;
+      const X = 104, Y = 262, K = 1.08, rest = [214, 402];
+      const LIFT = [[-66, -120], [-78, -66], [-78, 96]];
+      let o = '';
+      // a piece is lifted from the instructor's side, moved over the pedestal and lowered
+      const move = (t, t0, x0, y0) => { const a = seg(t, t0, t0 + .75), b = seg(t, t0 + .7, t0 + 1.4); return [lerp(x0, 0, a), lerp(lerp(y0, -34, a), 0, b)]; };
+      const tube = t => (1 - seg(t, 6.2, 7.9)) * -330 - seg(t, 9.9, 11) * 420;             // membrane stretcher
+      const ringY = t => lerp(lerp(lerp(40, 256, seg(t, 11.3, 12.8)), 368, seg(t, 13.1, 14) * (1 - seg(t, 14.5, 15.6))), 146, seg(t, 14.5, 15.6)) - seg(t, 16.7, 17.5) * 150;
+      let base = R(cx - 135, 456, 270, 30, C.steel, 'rx="3"') + R(cx - 52, 376, 104, 82, C.steelD);
+      base += T(cx, 477, 'Cell base', { size: 16, a: 'middle', c: '#fff', w: 600 }) + T(cx, 450, 'Pedestal', { size: 16, a: 'middle', c: '#fff', w: 600 });
+      const piece = (t0, x0, y0, g) => { const [dx, dy] = move(s, t0, x0, y0); return G(seg(s, t0 - .3, t0 + .05), M(dx, dy, g)); };
+      o += piece(.45, ...LIFT[0], stone(cx, 358, 104, 18));
+      o += piece(2.45, ...LIFT[1], clay(cx, 158, 200, flat(50), { mem: false }));
+      o += piece(4.45, ...LIFT[2], R(cx - 52, 106, 104, 52, C.steelD, 'rx="3"') + R(cx - 9, 94, 18, 13, C.steelD) + T(cx, 138, 'Top cap', { size: 16, a: 'middle', c: '#fff', w: 600 }));
+      if (s < 2) o += G(seg(s, 1.5, 1.9), T(cx + 62, 373, 'porous stone', { size: 16, w: 600, c: C.mut }));
+      const st = seg(s, 6.2, 7.9), rel = seg(s, 9, 9.8), out = seg(s, 9.9, 11);
       if (s > 6) {
-        const dy = (1 - st) * -330, mw = lerp(74, 54, rel);
-        o += G(vis(6), M(0, dy, L(cx - mw, 108, cx - mw, 432, C.mem, 5) + L(cx + mw, 108, cx + mw, 432, C.mem, 5)));
-        o += G(vis(6) * (1 - seg(s, 10.5, 11)), M(0, dy - out * 420, R(cx - 86, 114, 9, 312, C.steel) + R(cx + 77, 114, 9, 312, C.steel) + R(cx + 86, 248, 46, 9, C.amber) + G(st * (1 - rel), ...[0, 1, 2].map(j => A(cx + 92 + j * 22, 280, cx + 110 + j * 22, 280, C.amber, 2.5)), T(cx + 90, 308, 'suction', { size: 17, w: 600, c: C.amber }))));
+        const dy = (1 - st) * -330, mw = lerp(74, 54, rel), ty = tube(s);
+        o += G(seg(s, 6, 6.4), M(0, dy, L(cx - mw, 108, cx - mw, 432, C.mem, 5) + L(cx + mw, 108, cx + mw, 432, C.mem, 5)));
+        o += G(seg(s, 6, 6.4) * (1 - seg(s, 10.5, 11)), M(0, ty, R(cx - 86, 114, 9, 312, C.steel) + R(cx + 77, 114, 9, 312, C.steel) + R(cx + 86, 248, 40, 9, C.amber) + G(st * (1 - rel), ...[0, 1, 2].map(j => A(cx + 90 + j * 20, 280, cx + 107 + j * 20, 280, C.amber, 2.5)), T(cx + 90, 308, 'suction', { size: 17, w: 600, c: C.amber }))));
       }
       if (s > 11.2) {
-        const inn = seg(s, 11.3, 12.8), d = seg(s, 13.3, 14.6), u = seg(s, 15.3, 16.6), away = seg(s, 16.7, 17.5), y0 = lerp(-80, 256, inn);
-        const sy = lerp(lerp(y0, 368, seg(s, 13.1, 14) * (1 - seg(s, 14.5, 15.6))), 146, seg(s, 14.5, 15.6)) - away * 260;
-        o += G(1 - away, R(cx - 76, sy - 26, 8, 66, C.steel) + R(cx + 68, sy - 26, 8, 66, C.steel));
-        [[0, 122, u], [1, 142, u], [2, 394, d], [3, 414, d]].forEach(([i, ty, k]) => { const y = lerp(sy - 14 + i * 14, ty, seg(k, .55, 1)), x = lerp(82, 61, seg(k, .55, 1)); o += O(cx - x, y, 6, C.ring) + O(cx + x, y, 6, C.ring); });
+        const d = seg(s, 13.3, 14.6), u = seg(s, 15.3, 16.6), away = seg(s, 16.7, 17.5), sy = ringY(s);
+        o += G((1 - away) * seg(s, 11.2, 11.5), R(cx - 76, sy - 26, 8, 66, C.steel) + R(cx + 68, sy - 26, 8, 66, C.steel));
+        [[0, 122, u], [1, 142, u], [2, 394, d], [3, 414, d]].forEach(([i, ty, k]) => { const q = seg(k, .55, 1), y = lerp(sy - 14 + i * 14, ty, q), x = lerp(82, 61, q); o += G(seg(s, 11.2, 11.5), O(cx - x, y, 6, C.ring), O(cx + x, y, 6, C.ring)); });
       }
-      return o + steps(420, 66, ASM, cur, 52);
+      // where the hand is at time t, then averaged over a short window so that it never jumps
+      const grip = t => { const at = (i, t0, hy) => { const [dx, dy] = move(t, t0, ...LIFT[i]); return [cx - 56 + dx, hy + dy]; };
+        return t < 1.95 ? at(0, .45, 367) : t < 3.95 ? at(1, 2.45, 262) : t < 5.75 ? at(2, 4.45, 134) : t < 10.8 ? [cx - 86, Math.max(86, Math.min(412 + tube(t), Math.max(150, 290 + tube(t))))] : t < 17.1 ? [cx - 86, Math.max(92, ringY(t) + 6)] : t < 17.9 ? rest : [232, 236]; };
+      const W = Math.min(.42, s * 1.2, Math.max(.05, 20 - s)), hand = [0, 0]; for (let i = -8; i <= 8; i++) { const q = grip(clamp(s + W * i / 8, 0, 19.99)); hand[0] += q[0] / 17; hand[1] += q[1] / 17; }
+      const show = seg(s, 17.9, 18.4), hold = [[0, 1.85], [2.3, 3.85], [4.3, 5.85], [6, 10.9], [11.2, 17.2]].some(([a, b]) => s > a && s < b);
+      const pose = { x: X, y: Y, k: K, look: show > .5 ? [.15, .1] : [1, clamp((hand[1] - 190) / 150, -.8, 1)], talk: chat(s, 19.6), blink: wink(s), hand, grip: hold ? 'fist' : 'open' };
+      return instructor({ ...pose, part: 'body' }) + R(2, 486, 458, 50, '#8a6038', 'rx="3"') + R(2, 486, 458, 9, '#a7794c', 'rx="3"') + base + o + instructor({ ...pose, part: 'arm' }) + steps(474, 66, ASM, cur, 52);
     } });
 
   // 5 -------------------------------------------------------------------- filling
@@ -378,23 +473,34 @@ const UU = (() => {
     } });
 
   // 14 ------------------------------------------------------------------- step by step
-  const DRAWS = ['Equal scales', 'Mark σ_3', 'Mark σ_1', 'Find the centre', 'Set the radius', 'Draw the circle', 'Read c_u'];
+  const CHALK = { ink: '#f4f7f2', mut: '#c9d8cd', line: '#8fae9d', bg: '#24513f', red: '#ff9d8f', blue: '#8fd0ff', green: '#a5e59a', amber: '#ffd966' };
   S.push({ id: '14-Mohr-Circle', group: 'Mohr circle', title: 'Drawing the Mohr circle, step by step', sub: 'Seven steps from two stresses to c_u. Try your own values.', dur: 20, controls: [SIG(), DEV],
-    capFn: (s, p) => { const a = +p.s3, q = +p.q, b = a + q; return s < 2.6 ? 'Use the same scale on both axes. One grid square is the same stress in each direction.' : s < 4.8 ? `Mark σ_3 = ${a} kPa on the σ axis.` : s < 7.4 ? `Mark σ_1 = ${a} + ${q} = ${b} kPa on the same axis.` : s < 10 ? `Centre = (σ_1 + σ_3) / 2 = (${b} + ${a}) / 2 = ${(a + b) / 2} kPa.` : s < 12.4 ? `Radius = (σ_1 − σ_3) / 2 = (${b} − ${a}) / 2 = ${q / 2} kPa.` : s < 16 ? 'Put the compass on the centre and draw the half circle from σ_3 to σ_1.' : `The top of the circle is the largest shear stress: c_u = ${q / 2} kPa.`; },
+    capFn: (s, p) => { const a = +p.s3, q = +p.q, b = a + q, N = [0, 2.6, 4.8, 7.4, 10, 12.4, 16].filter(t => t <= s + 1e-6).length; return N + '. ' + (s < 2.6 ? 'Use the same scale on both axes. One grid square is the same stress in each direction.' : s < 4.8 ? `Mark σ_3 = ${a} kPa on the σ axis.` : s < 7.4 ? `Mark σ_1 = ${a} + ${q} = ${b} kPa on the same axis.` : s < 10 ? `Centre = (σ_1 + σ_3) / 2 = (${b} + ${a}) / 2 = ${(a + b) / 2} kPa.` : s < 12.4 ? `Radius = (σ_1 − σ_3) / 2 = (${b} − ${a}) / 2 = ${q / 2} kPa.` : s < 16 ? 'Put the compass on the centre and draw the half circle from σ_3 to σ_1.' : `The top of the circle is the largest shear stress: c_u = ${q / 2} kPa.`); },
     take: 'Centre = (σ_1 + σ_3) / 2. Radius = (σ_1 − σ_3) / 2 = c_u.', src: 'Lab manual sections 8 and 9; slide 20; ASTM D2850-25 section 5.4. Default cell pressure is from the CE363 lab session; the deviator stress is an example.',
     note: '<h3>Worked example</h3><p>Cell pressure 400 kPa, deviator stress at failure 120 kPa.</p><ol><li>σ<sub>3</sub> = 400 kPa</li><li>σ<sub>1</sub> = 400 + 120 = 520 kPa</li><li>Centre = (520 + 400) / 2 = 460 kPa</li><li>Radius = (520 − 400) / 2 = 60 kPa</li><li>c<sub>u</sub> = 60 kPa</li></ol><p>Check: centre − radius = 460 − 60 = 400 kPa, which must equal σ<sub>3</sub>.</p>',
     draw(s, p) {
-      const a = +p.s3, q = +p.q, b = a + q, st = nice(q * 1.6 / 5), lo = Math.max(0, Math.floor((a - .25 * q) / st) * st), hi = Math.ceil((b + .15 * q) / st) * st, m = mohr(lo, hi, 58, 410, 400, 340, st, { grid: 1 }), mid = (a + b) / 2, r = q / 2, y = 410, sx = m.sx;
-      const t = [0, 2.6, 4.8, 7.4, 10, 12.4, 16], cur = t.filter(v => v <= s).length - 1, k = i => seg(s, t[i] + .2, t[i] + 1.2), kd = lin(s, 12.8, 15.4), kt = seg(s, 16.2, 17.2);
-      let o = m.frame;
-      o += G(k(2), L(sx(a), y, sx(lerp(a, b, k(2))), y, C.red, 6)) + half(m, a, b, kd, C.blue, 4.5);
-      o += G(k(4) * (1 - kd), L(sx(mid), y - 12, sx(mid - r * k(4)), y - 12, C.amber, 4), T(sx(mid - r / 2), y - 24, 'radius', { size: 17, w: 700, a: 'middle', c: C.amber, halo: C.bg }));
-      if (kd > 0 && kd < 1) { const th = Math.PI * (1 - kd), px = sx(mid) + r * m.k * Math.cos(th), py = y - r * m.k * Math.sin(th); o += L(sx(mid), y, px, py, C.amber, 3.5) + O(px, py, 7, C.amber); }
-      o += G(k(1), O(sx(a), y, 8, C.green), T(sx(a) - 8, y - 16, 'σ_3', { size: 22, w: 700, a: a - lo < .1 * q ? 'start' : 'end', c: C.green, halo: C.bg }));
-      o += G(k(2), O(sx(b), y, 8, C.red), T(sx(b) + 8, y - 16, 'σ_1', { size: 22, w: 700, c: C.red, halo: C.bg }));
-      o += G(k(3), O(sx(mid), y, 7, C.ink), T(sx(mid), y - 14 - 22 * k(4) * (1 - kd), 'centre', { size: 17, w: 700, a: 'middle', halo: C.bg, op: 1 - kt }));
-      o += G(kt, L(sx(mid), y, sx(mid), m.sy(r), C.red, 4), O(sx(mid), m.sy(r), 8, C.red), L(58, m.sy(r), sx(mid), m.sy(r), C.red, 2, DASH), T(sx(mid), m.sy(r) - 18, `c_u = ${r} kPa`, { size: 22, w: 700, a: 'middle', c: C.red, halo: C.bg }));
-      return o + steps(512, 62, DRAWS, cur, 52);
+      const a = +p.s3, q = +p.q, b = a + q, st = nice(q * 1.6 / 5), lo = Math.max(0, Math.floor((a - .25 * q) / st) * st), hi = Math.ceil((b + .15 * q) / st) * st, mid = (a + b) / 2, r = q / 2, y = 372, page = C;
+      C = { ...C, ...CHALK };                                                              // draw with chalk colours on the board
+      const m = mohr(lo, hi, 66, y, 372, 296, st, { grid: 1 }), sx = m.sx, X = [sx(a), sx(b), sx(mid)], top = m.sy(r), RR = r * m.k;
+      const at = (t, d = .4) => seg(s, t, t + d), kr = seg(s, 10.5, 11.5), kd = lin(s, 13, 15.6), k2 = seg(s, 5.5, 6.7), kt = seg(s, 16.6, 17.4), sweep = Math.PI * (1 - kd);
+      let o = R(4, 4, 712, 438, '#a7794c', 'rx="8"') + R(13, 13, 694, 420, C.bg, 'rx="3"') + R(60, 438, 600, 9, '#8a6038', 'rx="3"') + R(88, 433, 26, 6, '#ffffff', 'rx="2"') + R(120, 433, 20, 6, '#ffd966', 'rx="2"');
+      o += m.frame + half(m, a, b, kd, C.blue, 5);
+      o += G(k2, L(X[0], y, lerp(X[0], X[1], k2), y, C.red, 6)) + G(at(3.5), O(X[0], y, 8, C.green), T(X[0] - 9, y - 15, 'σ_3', { size: 22, w: 700, a: a - lo < .1 * q ? 'start' : 'end', c: C.green, halo: C.bg }));
+      o += G(at(6.6), O(X[1], y, 8, C.red), T(X[1] + 9, y - 15, 'σ_1', { size: 22, w: 700, c: C.red, halo: C.bg })) + G(at(8.5), O(X[2], y, 7, C.ink)) + G(at(8.6) * (1 - at(10.4)), T(X[2], y - 17, 'centre', { size: 18, w: 700, a: 'middle', halo: C.bg }));
+      o += G((kr > 0 ? 1 : 0) * (1 - kt), kd > 0 ? L(X[2], y, X[2] + RR * Math.cos(sweep), y - RR * Math.sin(sweep), C.amber, 3.5) : L(X[2], y - 3, X[2] - RR * kr, y - 3, C.amber, 5)) + G(at(11.3) * (1 - at(12.9)), T(X[2] - RR / 2, y - 17, 'radius', { size: 18, w: 700, a: 'middle', c: C.amber, halo: C.bg }));
+      o += G(kt, L(X[2], y, X[2], lerp(y, top, kt), C.red, 4.5)) + G(at(17.4), O(X[2], top, 8, C.red), L(66, top, X[2], top, C.red, 2, DASH), T(X[2], top - 18, `c_u = ${r} kPa`, { size: 23, w: 700, a: 'middle', c: C.red, halo: C.bg }));
+      // working, written on the board step by step
+      [[3.6, `σ_3 = ${a} kPa`, C.green], [6.7, `σ_1 = ${a} + ${q} = ${b} kPa`, C.red], [8.7, `Centre = ${mid} kPa`, C.ink], [11.4, `Radius = ${q} / 2 = ${r} kPa`, C.amber], [17.5, `c_u = radius = ${r} kPa`, C.red]].forEach(([t, v, c], i) => { o += G(at(t, .5), T(462, 50 + i * 31, v, { size: 18, w: 600, c })); });
+      C = page;
+      // instructor: walks along the board, the chalk leads and the body follows on its right
+      const home = [548, 252], path = [[0, ...home], [1.5, ...home], [3.5, X[0], y], [4.9, X[0], y], [5.5, X[0], y], [6.7, X[1], y], [7.5, X[1], y], [8.5, X[2], y], [10.5, X[2], y], [11.5, X[2] - RR, y], [13, X[2] - RR, y], [15.6, X[1], y], [15.8, X[1], y], [16.6, X[2], y], [17.4, X[2], top], [17.9, X[2], top], [19, ...home]];
+      let i = 0; while (i < path.length - 2 && path[i + 1][0] <= s) i++;
+      const pen = t => { let j = 0; while (j < path.length - 2 && path[j + 1][0] <= t) j++; const [t0, x0, y0] = path[j], [t1, x1, y1] = path[j + 1]; if (t >= 13 && t <= 15.6) { const w = Math.PI * (1 - lin(t, 13, 15.6)); return [X[2] + RR * Math.cos(w), y - RR * Math.sin(w)]; } const k = seg(t, t0, t1); return [lerp(x0, x1, k), lerp(y0, y1, k)]; };
+      const [hx, hy] = pen(s), atHome = s < 1.5 || s >= 19, body = t => Math.min(626, pen(t)[0] + 112), bx = body(s), v = Math.min(1, Math.abs(body(s + .04) - body(s - .04)) / 5), K = .64, Y = 494 - 318 * K;
+      o += L(6, 496, 714, 496, page.line, 3, 'stroke-linecap="round"');
+      const pose = { x: bx, y: Y, k: K, flip: -1, legs: 1, walk: Math.sin(bx / 13) * v, look: atHome ? [-.1, .1] : [1, clamp((hy - 210) / 150, -.5, 1)], talk: chat(s, 19.7), blink: wink(s), hand: atHome ? [hx, hy] : [hx + 12, hy - 4], grip: 'fist' };
+      o += instructor({ ...pose, part: 'body' }) + instructor({ ...pose, part: 'arm' });
+      return o + L(hx + (atHome ? 2 : 9), hy - (atHome ? 5 : 2), hx - (atHome ? 9 : 0), hy - (atHome ? 9 : 0), '#ffffff', 6, 'stroke-linecap="round"');
     } });
 
   // 15 ------------------------------------------------------------------- planes
@@ -477,6 +583,6 @@ const UU = (() => {
 
   const defaults = sc => Object.fromEntries((sc.controls || []).map(c => [c.k, c.v]));
   const caption = (sc, s, p) => sc.capFn ? sc.capFn(s, p) : sc.cap.filter(c => c[0] <= s + 1e-6).pop()[1];
-  return { scenes: S, LIGHT, setColors: c => { C = c; }, defaults, caption, plain, html, esc, T, R, area, peakQ, flatQ, stopAt, QF, PARTS };
+  return { instructor, scenes: S, LIGHT, setColors: c => { C = c; }, defaults, caption, plain, html, esc, T, R, area, peakQ, flatQ, stopAt, QF, PARTS };
 })();
 if (typeof module !== 'undefined') module.exports = UU;
