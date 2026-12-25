@@ -89,29 +89,8 @@ const UU = (() => {
   }
 
   // ====================================================================================
+  // Numbers start at 02: file names and links stay the same after the first topic was removed.
   const S = [];
-
-  // 1 -------------------------------------------------------------------- short vs long
-  S.push({ id: '01-Short-vs-Long-Term', group: 'Before the test', title: 'Short-term vs. long-term strength', sub: 'Why a foundation on clay is checked with undrained strength.', dur: 13,
-    cap: [[0, 'A footing is loaded quickly. Clay has low permeability, so water cannot leave in time.'], [3, 'Short term: pore water carries the new stress, so Δu = Δσ. Effective stress σ′ has not changed yet.'], [7, 'Long term: water drains, Δu fades, σ′ rises and the soil gets stronger.'], [11, 'The soil is weakest right after loading, so the short-term case controls.']],
-    take: 'For loading on clay, design with the undrained (short-term) strength c_u. The UU test measures it.', src: 'Slides 4 and 5. Idealised: Δσ = Δu at the moment of loading.',
-    draw(s) {
-      const load = seg(s, .6, 2.6), dr = lin(s, 6.6, 11), u = load * Math.exp(-3.6 * dr) * (dr >= 1 ? .97 : 1), T0 = lin(s, .4, 11);
-      let o = R(20, 200, 330, 220, C.soil) + G(u * .75, R(20, 200, 330, 220, C.waterD)) + R(20, 420, 330, 26, C.steelD) + T(185, 439, 'Hard stratum', { size: 16, a: 'middle', c: '#fff' });
-      o += L(20, 200, 350, 200, C.soilD, 3) + R(125, 172, 120, 40, C.steel) + R(165, 120, 40, 54, C.steel) + T(185, 199, 'Footing', { size: 16, a: 'middle', c: '#fff', w: 600 });
-      o += A(185, 120 - 70 * load - 4, 185, 118, C.red, 5) + G(load, T(200, 74, 'Structure load', { size: 17, w: 600, c: C.red }));
-      for (let i = 0; i < 6; i++) { const f = ((s * .55 + i / 6) % 1); if (dr > 0 && dr < 1) { const x = i < 3 ? 40 + i * 32 : 266 + (i - 3) * 32; o += G(Math.sin(f * Math.PI), A(x, 300 - f * 110 + 30, x, 300 - f * 110, C.blue, 3)); } }
-      o += T(185, 300, 'Clay', { size: 20, w: 700, a: 'middle' }) + T(185, 328, dr > 0 ? 'water drains slowly' : 'no time to drain', { size: 17, a: 'middle' });
-      // plots
-      const X = 420, W = 270, px = k => X + k * (W - 14), tl = 2.2 / 10.6;
-      const uf = k => k < tl ? clamp(k / tl) : Math.exp(-3.6 * clamp((k * 10.6 + .4 - 6.6) / 4.4)), sf = k => clamp(k / tl);
-      const plot = (y, h, f, c, w = 3.5, d = '') => { const p = []; for (let i = 0; i <= 90; i++) { const k = i / 90 * T0; p.push([px(k), y - f(k) * h]); } return P(poly(p), 'none', c, w, d); };
-      o += axes(X, 230, W, 160, 'time', 'Change in stress') + plot(230, 125, sf, C.red, 3, DASH) + plot(230, 125, uf, C.blue) + plot(230, 125, k => sf(k) - uf(k), C.green);
-      o += G(seg(s, 2.6, 3.2), T(X + 78, 96, 'Δσ', { size: 18, w: 700, c: C.red })) + G(seg(s, 3, 3.6), T(X + 78, 130, 'Δu', { size: 18, w: 700, c: C.blue })) + G(seg(s, 9, 10), T(X + W - 40, 134, 'Δσ′', { size: 18, w: 700, c: C.green }));
-      o += axes(X, 440, W, 130, 'time', 'Shear strength') + plot(440, 100, k => .42 + .5 * (sf(k) - uf(k)), C.ink);
-      o += G(seg(s, 3.2, 4), O(px(tl), 440 - 42, 6, C.red), T(px(tl) + 4, 424, 'c_u: short term', { size: 17, w: 700, c: C.red }));
-      return o;
-    } });
 
   // 2 -------------------------------------------------------------------- the cell
   const PARTS = [
