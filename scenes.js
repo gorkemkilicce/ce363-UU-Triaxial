@@ -564,23 +564,6 @@ const UU = (() => {
       return o;
     } });
 
-  // 18 ------------------------------------------------------------------- partly saturated
-  S.push({ id: '18-Partly-Saturated', group: 'Mohr circle', title: 'If the clay is not saturated', sub: 'Air in the pores gives a curved envelope.', dur: 13,
-    controls: [{ k: 'sat', type: 'select', label: 'Specimens', v: 0, opts: [[0, 'Partly saturated'], [1, 'Saturated']] }],
-    capFn: (s, p) => +p.sat ? (s < 6 ? 'Saturated: every circle has the same size.' : 'The envelope is horizontal, so one value of c_u describes the clay.') : (s < 6 ? 'Partly saturated: each higher cell pressure gives a larger circle.' : s < 10 ? 'Air compresses, so the soil gets denser and stronger even with drainage closed.' : 'The envelope is curved. It flattens as the air is squeezed out and dissolves.'),
-    take: 'φ_u = 0 is only valid for saturated specimens. Circles that grow with cell pressure can be a sign of air in the pores.', src: 'ASTM D2850-25 sections 5.3 and 5.4. Strengths are illustrative.',
-    draw(s, p) {
-      const sat = +p.sat, c = x => sat ? 130 : 230 - 190 * Math.exp(-x / 600), m = mohr(300, 1200, 60, 420, 630, 200, 100, { yt: false }), cs = [C.blue, C.amber, C.mem], ke = lin(s, 6, 9);
-      let o = m.frame;
-      [400, 600, 800].forEach((a, j) => { const r = c(a); o += half(m, a, a + 2 * r, lin(s, .6 + j * 1.6, 2 + j * 1.6), cs[j], 4) + G(seg(s, 1.8 + j * 1.6, 2.4 + j * 1.6), T(m.sx(a + r), m.sy(r * .3), Math.round(r), { size: 18, w: 700, a: 'middle', c: cs[j], halo: C.bg })); });
-      const pts = []; for (let x = 340; x <= 1190; x += 10) { let t = sat ? 130 : 0; if (!sat) for (let a = 0; a <= 1200; a += 8) { const r = c(a), v = r * r - (x - a - r) ** 2; if (v > 0) t = Math.max(t, Math.sqrt(v)); } pts.push([m.sx(x), m.sy(t)]); }
-      const N = Math.max(2, Math.round(pts.length * ke)); if (ke > 0) o += P(poly(pts.slice(0, N)), 'none', C.red, 3.5);
-      o += G(seg(s, 8.6, 9.6), T(700, m.sy(sat ? 130 : 196) - 18, sat ? 'horizontal envelope' : 'curved envelope', { size: 20, w: 700, a: 'end', c: C.red }));
-      o += T(60, 32, sat ? 'Pores: water only' : 'Pores as cell pressure rises', { size: 18, w: 600 });
-      [0, 1, 2].forEach(i => { const x = 116 + i * 130, y = 98, q = sat ? 1 : 1 - i * .05; o += G(seg(s, 1.4 + i * 1.6, 2.2 + i * 1.6), O(x, y, 46, C.waterD, `stroke="${cs[i]}" stroke-width="4"`), ...[[-20, -22, 15], [16, -24, 14], [-26, 12, 14], [2, 2, 14], [26, 8, 14], [-4, 29, 13]].map(([a, b, r]) => O(x + a * q, y + b * q, r, C.soil, `stroke="${C.soilD}" stroke-width="1.5"`)), sat ? '' : [[-2, -14, 8], [-12, 12, 7], [14, 20, 7]].map(([a, b, r]) => O(x + a * q, y + b * q, r * [1, .68, .36][i], '#ffffff', `stroke="${LIGHT.ink}" stroke-width="1.3"`)).join('')); });
-      return o + (sat ? '' : G(seg(s, 5.6, 6.4), T(446, 92, 'air bubbles', { size: 17, c: C.mut }), T(446, 114, 'get smaller', { size: 17, c: C.mut })));
-    } });
-
   const defaults = sc => Object.fromEntries((sc.controls || []).map(c => [c.k, c.v]));
   const caption = (sc, s, p) => sc.capFn ? sc.capFn(s, p) : sc.cap.filter(c => c[0] <= s + 1e-6).pop()[1];
   return { instructor, scenes: S, LIGHT, setColors: c => { C = c; }, defaults, caption, plain, html, esc, T, R, area, peakQ, flatQ, stopAt, QF, PARTS };
